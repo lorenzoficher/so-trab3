@@ -1,0 +1,13 @@
+[project]
+name = "trab3-iozone-bench"
+version = "0.1.0"
+description = "IOZone benchmark ext4 x Btrfs — Trabalho 3 de Sistemas Operacionais"
+requires-python = ">=3.12"
+dependencies = ["matplotlib>=3.8"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["bench/tests"]
+pythonpath = ["bench"]
