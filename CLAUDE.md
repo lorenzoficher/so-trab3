@@ -24,7 +24,8 @@ Leia antes de agir; em conflito, vale a ordem abaixo.
 
 ## Convenções
 
-- Conversa, documentação, texto e slides: **português**. Código, identificadores e commits: inglês (Conventional Commits).
+- Conversa, documentação, texto, slides, **mensagens de commit, PRs e issues: português**. Commits seguem Conventional Commits com o tipo em inglês (`feat:`, `docs:`, `fix:`…) e a descrição em português (ex.: `docs: adiciona fontes do GFS`). Os três primeiros commits estão em inglês e não serão reescritos.
+- Código e identificadores: inglês.
 - Texto e slides são feitos no **Overleaf** (template SBC + Beamer), fora deste repositório. Aqui ficam benchmark, dados, figuras e documentação.
 - Python roda com `uv run` (dependências em `pyproject.toml`); testes: `uv run --group dev pytest`.
 - Benchmark: siga `bench/README.md`. `bench/prepare_device.sh` **apaga** o pendrive — nunca rode sem o usuário pedir.
