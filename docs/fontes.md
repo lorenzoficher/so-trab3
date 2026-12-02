@@ -27,6 +27,6 @@
 
 | ID | Referência | Status | Verificada por | Usada para |
 |---|---|---|---|---|
-| iozone-doc | Documentação do IOZone (iozone.org) — descrição das opções `-i`, `-I`, `-e`, `-a` | não verificada | | |
-| ext4-doc | Documentação do kernel Linux — ext4 (docs.kernel.org) | não verificada | | |
-| btrfs-doc | Documentação oficial do Btrfs (btrfs.readthedocs.io) | não verificada | | |
+| iozone-doc | NORCOTT, W.; CAPPS, D. *Iozone Filesystem Benchmark* (documentação, 18 p.). Disponível em: https://www.iozone.org/docs/IOzone_msword_98.pdf | verificada | Lorenzo | Páginas do PDF. **Definição dos testes** (write, re-write, read, re-read, random read/write): p. 3. **`-a`** (modo automático): p. 5. **`-e`** (fsync/fflush no tempo), **`-f`**, **`-g`**, **`-i`** (0 = write/rewrite, 1 = read/re-read, 2 = random read/write), **`-I`** (O_DIRECT no Linux): p. 6. **`-n`**: p. 7. **`-q`**, **`-R`**: p. 8. **`-y`**: p. 9. |
+| ext4-doc | THE LINUX KERNEL DOCUMENTATION. *ext4 Data Structures and Algorithms*, §3.6 Journal (jbd2). Disponível em: https://docs.kernel.org/filesystems/ext4/journal.html | verificada | Lorenzo | **Journaling:** abertura da §3.6 — por padrão (`data=ordered`) o journal registra só metadados; modos `data=journal` e `data=writeback`; fast commits. **Checkpoint do journal:** §3.6.11. |
+| btrfs-doc | BTRFS DOCUMENTATION. *Introduction*. Disponível em: https://btrfs.readthedocs.io/en/latest/Introduction.html | verificada | Lorenzo | **Copy-on-write:** seção *Introduction*. **Checksums de dados e metadados:** seção *Feature overview*. |
