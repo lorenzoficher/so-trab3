@@ -2,3 +2,6 @@
 __pycache__/
 .pytest_cache/
 results/smoke-*/
+.claude/
+# PDFs das fontes ficam só na máquina: a licença da ACM proíbe postar em servidor
+docs/refs/
