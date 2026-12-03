@@ -1,0 +1,88 @@
+% Rascunho do relatório da Parte 2 (ext4 × Btrfs) — issue #16. Colar no Overleaf quando a #2 estiver pronta.
+% Formato provisório (relatório separado, ~2 páginas); confirmar na #1.
+%
+% O que já está escrito: Metodologia (sem os dados da máquina), Limitações e os mecanismos da Análise.
+% O que depende do benchmark (#4, #5, #6):
+%   - todo \dado{...}: copiar de results/<sa>/metadata.txt ou de figures/resumo.csv, sem arredondar;
+%   - as figuras (figures/*.png) e a tabela;
+%   - ligar cada mecanismo da Análise ao resultado medido. Se um resultado não bater com o
+%     mecanismo descrito, não force a explicação: escreva o que foi medido e diga que a causa não foi isolada.
+%
+% Fontes usadas (todas verificadas em docs/fontes.md): iozone-doc, ext4-doc, btrfs-doc.
+% [FONTE?] na Análise: a btrfs-doc (Introduction) só diz que o Btrfs é "copy on write (COW)", sem explicar o mecanismo.
+%   Achar uma fonte que explique o COW do Btrfs (ou cortar a explicação e deixar só o termo).
+% Requer no preâmbulo: \usepackage{graphicx} e a macro abaixo (apagar quando não houver mais \dado).
+% \newcommand{\dado}[1]{\textbf{[DADO: #1]}}
+%
+% Entradas .bib sugeridas:
+% @misc{iozone-doc,
+%   author = {Norcott, William and Capps, Don},
+%   title  = {Iozone Filesystem Benchmark},
+%   note   = {Documentação. Disponível em: \url{https://www.iozone.org/docs/IOzone_msword_98.pdf}}
+% }
+% @misc{ext4-doc,
+%   author = {{The Linux Kernel Documentation}},
+%   title  = {ext4 Data Structures and Algorithms: Journal (jbd2)},
+%   note   = {Disponível em: \url{https://docs.kernel.org/filesystems/ext4/journal.html}}
+% }
+% @misc{btrfs-doc,
+%   author = {{BTRFS Documentation}},
+%   title  = {Introduction},
+%   note   = {Disponível em: \url{https://btrfs.readthedocs.io/en/latest/Introduction.html}}
+% }
+
+\section{Metodologia}
+
+O desempenho de E/S do ext4 e do Btrfs foi medido com o IOZone \cite{iozone-doc}, versão \dado{versão do IOZone, de metadata.txt}, numa máquina com \dado{processador e memória}, \textit{kernel} Linux \dado{versão do kernel, de metadata.txt}. Os dois SAs foram criados, um de cada vez, no mesmo pendrive USB (\dado{modelo e capacidade do pendrive, de metadata.txt}), ligado sempre à mesma porta. Assim as duas medições usam o mesmo dispositivo físico e o mesmo barramento, e a diferença entre elas vem do SA. Cada SA foi montado com as opções padrão (\dado{opções de montagem de cada SA, de metadata.txt}).
+
+Foram usados três testes do IOZone \cite[p.~3, 6]{iozone-doc}:
+
+\begin{itemize}
+  \item \textbf{escrita e reescrita} (\texttt{-i 0}): grava sequencialmente um arquivo novo e, depois, o mesmo arquivo já existente;
+  \item \textbf{leitura e releitura} (\texttt{-i 1}): lê sequencialmente um arquivo existente, duas vezes;
+  \item \textbf{leitura e escrita aleatórias} (\texttt{-i 2}): lê e escreve em posições aleatórias do arquivo.
+\end{itemize}
+
+O IOZone rodou em modo automático (\texttt{-a}) \cite[p.~5]{iozone-doc}, com arquivos de 64~MB a 1~GB (\texttt{-n}, \texttt{-g}) e registros de 64~KB a 16~MB (\texttt{-y}, \texttt{-q}) \cite[p.~6--9]{iozone-doc}. Duas opções foram fixadas. A primeira, \texttt{-I}, abre o arquivo com \texttt{O\_DIRECT} no Linux \cite[p.~6]{iozone-doc}, o que faz as operações irem ao dispositivo em vez de ao \textit{cache} de páginas; sem ela, com \dado{memória RAM da máquina} de RAM, as leituras de arquivos de até 1~GB mediriam a memória, não o pendrive. A segunda, \texttt{-e}, inclui o \texttt{fsync} no tempo medido \cite[p.~6]{iozone-doc}, de modo que os dois SAs pagam pela gravação efetiva dos dados. Com \texttt{O\_DIRECT}, arquivos maiores que 1~GB só alongariam o teste. Cada SA passou por três execuções completas; os resultados são apresentados como média e desvio padrão das três.
+
+\section{Resultados}
+
+% figures/resumo.png: barras por teste, arquivo de 1 GB, registro de 1 MB.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/resumo.png}
+\caption{Vazão média (MB/s) do ext4 e do Btrfs por teste, com arquivo de 1~GB e registro de 1~MB; barras de erro mostram o desvio padrão de três execuções.}
+\label{fig:resumo}
+\end{figure}
+
+% Tabela: copiar os valores de figures/resumo.csv (arquivo de 1 GB, registro de 1 MB), sem arredondar além do que o CSV traz.
+\begin{table}[ht]
+\centering
+\caption{Vazão em MB/s (média $\pm$ desvio padrão de três execuções), arquivo de 1~GB e registro de 1~MB.}
+\label{tab:resumo}
+\begin{tabular}{lrr}
+\hline
+Teste & ext4 & Btrfs \\
+\hline
+Escrita              & \dado{resumo.csv} & \dado{resumo.csv} \\
+Reescrita            & \dado{resumo.csv} & \dado{resumo.csv} \\
+Leitura              & \dado{resumo.csv} & \dado{resumo.csv} \\
+Releitura            & \dado{resumo.csv} & \dado{resumo.csv} \\
+Leitura aleatória    & \dado{resumo.csv} & \dado{resumo.csv} \\
+Escrita aleatória    & \dado{resumo.csv} & \dado{resumo.csv} \\
+\hline
+\end{tabular}
+\end{table}
+
+\dado{Um parágrafo descrevendo o que a Figura~\ref{fig:resumo} e a Tabela~\ref{tab:resumo} mostram: em quais testes cada SA foi mais rápido e por quanto, e como a vazão varia com o tamanho do registro (figures/<teste>.png). Só números de resumo.csv.}
+
+\section{Análise}
+
+% Mecanismos com fonte. Ligar cada um ao resultado medido depois do benchmark (ver comentário no topo).
+Os dois SAs tratam a escrita de formas diferentes, o que pode explicar diferenças nos testes de escrita e reescrita. O ext4 usa um \textit{journal}, mas, por desempenho, no modo padrão (\texttt{data=ordered}) só os metadados passam por ele \cite{ext4-doc}. O Btrfs se define como um SA \textit{copy-on-write} \cite{btrfs-doc}: uma alteração não sobrescreve o bloco antigo, mas grava a nova versão em outro lugar [FONTE?]. Ele também calcula \textit{checksums} de dados e de metadados \cite{btrfs-doc}, um trabalho extra a cada escrita que o ext4 não faz para os dados.
+
+\dado{Ligar os mecanismos acima aos resultados: por exemplo, se a reescrita do Btrfs ficou abaixo da do ext4, relacionar com o copy-on-write; se não houve diferença, dizer que o gargalo provável é o pendrive (ver Limitações).}
+
+\section{Limitações}
+
+Os números refletem o pendrive e o barramento USB, não um SSD ou disco rígido. Servem para \textbf{comparar} os dois SAs sobre o mesmo dispositivo, não como vazão absoluta de nenhum deles; se o controlador do pendrive for o gargalo, ele pode esconder diferenças entre os SAs. Foi usado um único dispositivo e uma única máquina. Por fim, o \texttt{O\_DIRECT} ignora o \textit{cache} de páginas, enquanto o uso cotidiano passa por ele: os resultados medem o caminho até o dispositivo, não o desempenho que um usuário percebe.
