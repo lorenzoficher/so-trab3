@@ -40,8 +40,8 @@ Uma execução só entra na análise se:
 
 ## Formato de entrega
 
-- O enunciado não diz como entregar a Parte 2. **Por ora: relatório separado de ~2 páginas**, no mesmo template SBC do texto da Parte 1 [D].
-- Pendente: @Inaurrara confirma com o professor. Se ele pedir outro formato, só a montagem muda — as quatro seções abaixo continuam valendo.
+- O enunciado não diz como entregar a Parte 2. **Relatório separado de ~2 páginas**, no mesmo template SBC do texto da Parte 1 [D].
+- Decidido pela dupla em 2026-12-03, sem consultar o professor (#1).
 
 ## Critérios de aceite
 
