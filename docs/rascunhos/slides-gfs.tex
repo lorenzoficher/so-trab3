@@ -1,0 +1,82 @@
+% Rascunho dos slides 2–4 (GFS) — issue #9. Colar no Beamer do Overleaf quando a #2 estiver pronta.
+% Conteúdo tirado só da seção do texto (docs/rascunhos/secao-gfs.tex); única fonte: gfs-paper.
+% Páginas citadas = páginas dos anais (PDF + 28).
+% Requer no preâmbulo: \usepackage{tikz} e \usetikzlibrary{positioning}
+
+% ---------------------------------------------------------------- Slide 2
+\begin{frame}{GFS --- características e estrutura}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\small
+\begin{itemize}
+  \item SA distribuído do Google sobre hardware comum \cite{gfs-paper}
+  \item Premissas: falhas são a regra; arquivos de 100~MB ou mais; escrita por acréscimo (\emph{append}); banda alta vale mais que baixa latência
+  \item Sem POSIX; operações próprias: \emph{snapshot} e \emph{record append}
+  \item Arquivo dividido em \emph{chunks} de 64~MB, 3 réplicas por padrão
+  \item \emph{Master} único guarda todos os metadados, em memória
+\end{itemize}
+\column{0.54\textwidth}
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, minimum height=7mm, font=\scriptsize},
+    ctrl/.style={->, >=stealth},
+    data/.style={->, >=stealth, very thick},
+    lbl/.style={font=\tiny, align=center}]
+  \node[box] (app) {Aplicação\\Cliente GFS};
+  \node[box, right=14mm of app] (master) {\emph{Master}\\{\tiny metadados}};
+  \node[box, below=12mm of app] (cs1) {\emph{Chunkserver}};
+  \node[box, below=12mm of master] (cs2) {\emph{Chunkserver}};
+  \draw[ctrl] ([yshift=1mm]app.east) -- node[lbl, above] {nome, índice} ([yshift=1mm]master.west);
+  \draw[ctrl] ([yshift=-1mm]master.west) -- node[lbl, below] {\emph{handle}, réplicas} ([yshift=-1mm]app.east);
+  \draw[ctrl] (master.south) -- node[lbl, right] {instruções} (cs2.north);
+  \draw[data] (cs1.north) -- node[lbl, left] {dados} (app.south);
+\end{tikzpicture}
+
+{\tiny Adaptado de \cite[Fig.~1]{gfs-paper}. Fina: controle; grossa: dados.}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- Slide 3
+\begin{frame}{GFS --- funcionamento}
+\small
+\textbf{Leitura} \cite[p.~31]{gfs-paper}
+\begin{enumerate}
+  \item Cliente converte (arquivo, deslocamento) em índice de \emph{chunk} e pergunta ao \emph{master}
+  \item \emph{Master} devolve \emph{handle} e réplicas; cliente guarda em \emph{cache}
+  \item Cliente lê direto da réplica mais próxima --- nenhum dado passa pelo \emph{master}
+\end{enumerate}
+
+\textbf{Escrita} \cite[p.~33--34]{gfs-paper}
+\begin{enumerate}
+  \item \emph{Master} concede \emph{lease} (60~s) a uma réplica \textbf{primária}
+  \item Cliente envia os dados a todas as réplicas, em cadeia (\emph{pipeline})
+  \item Primária ordena as alterações; secundárias aplicam na mesma ordem
+\end{enumerate}
+
+\textbf{Consistência relaxada:} escritas concorrentes deixam réplicas iguais, mas a região pode ficar \emph{indefinida} \cite[p.~32--34]{gfs-paper}
+\end{frame}
+
+% ---------------------------------------------------------------- Slide 4
+\begin{frame}{GFS --- performance e limitações}
+\small
+\textbf{Medições} --- 16 \emph{chunkservers}, 16 clientes, Ethernet 100~Mbps, enlace de 1~Gbps entre \emph{switches} \cite[p.~38--39]{gfs-paper}
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Teste (16 clientes) & Obtido & Limite \\
+\hline
+Leitura agregada & 94~MB/s & 125~MB/s \\
+Escrita agregada & 35~MB/s & 67~MB/s \\
+\emph{Record append} (1 arquivo) & 4,8~MB/s & --- \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Limitações}
+\begin{itemize}
+  \item \emph{Master} único precisa ficar fora do caminho dos dados \cite[p.~31]{gfs-paper}
+  \item \emph{Chunk} de 64~MB cria pontos de sobrecarga em arquivos pequenos muito lidos \cite[p.~31]{gfs-paper}
+  \item Aplicações lidam com regiões indefinidas \cite[p.~32--33]{gfs-paper}
+  \item Arquivos pequenos e escrita aleatória não são otimizados \cite[p.~30]{gfs-paper}
+\end{itemize}
+\end{frame}
