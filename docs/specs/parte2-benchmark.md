@@ -13,7 +13,7 @@ Origem: **[E]** enunciado, **[D]** decisão da dupla, **[ADR]** `docs/adr/`.
 | R1 | Usar a ferramenta **IOZone** | [E] |
 | R2 | Especificar **ao menos três** parâmetros/testes: escrita/reescrita (`-i 0`), leitura/releitura (`-i 1`), leitura/escrita aleatória (`-i 2`) | [E] + [D] |
 | R3 | Avaliar **dois** SAs: ext4 e Btrfs | [E] + [D] |
-| R4 | Os dois SAs rodam no **mesmo pendrive**, na **mesma porta USB**, na mesma máquina | [ADR 0001] |
+| R4 | Os dois SAs rodam no **mesmo pendrive**, na **mesma porta USB**, na mesma máquina (WSL2 + usbipd-win, ADR 0002) | [ADR 0001] + [ADR 0002] |
 | R5 | O_DIRECT (`-I`), fsync no tempo (`-e`), arquivos 64 MB–1 GB, registros 64 KB–16 MB | [ADR 0001] |
 | R6 | 3 execuções por SA; resultados apresentados como média ± desvio padrão | [D] |
 | R7 | Dados brutos (`results/`) e metadados de cada execução versionados no repositório | [D] |
