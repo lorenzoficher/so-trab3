@@ -1,0 +1,85 @@
+% Rascunho dos slides 5–7 (VMFS) — issue #12. Colar no Beamer do Overleaf quando a #2 estiver pronta.
+% Conteúdo tirado só da seção do texto (docs/rascunhos/secao-vmfs.tex); única fonte: vmfs-paper.
+% Páginas citadas = páginas da revista (PDF + 56).
+% Requer no preâmbulo: \usepackage{tikz} e \usetikzlibrary{positioning}
+
+% ---------------------------------------------------------------- Slide 5
+\begin{frame}{VMFS --- características e estrutura}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\small
+\begin{itemize}
+  \item SA da VMware para VMs em armazenamento em bloco compartilhado (SAN) \cite[p.~57]{vmfs-paper}
+  \item Em \emph{cluster}: vários servidores ESX no mesmo volume, sem rede entre eles \cite[p.~57]{vmfs-paper}
+  \item Poucos arquivos grandes por VM; meta: desempenho de disco físico \cite[p.~58]{vmfs-paper}
+  \item Volume = recursos + \emph{locks} em disco: descritores, blocos de 1~MB, sub-blocos, blocos de ponteiros \cite[p.~59--61]{vmfs-paper}
+  \item Metadados agrupados: uma leitura traz centenas de \emph{locks} \cite[p.~60]{vmfs-paper}
+\end{itemize}
+\column{0.48\textwidth}
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, minimum width=40mm, minimum height=5mm, font=\scriptsize},
+    arr/.style={->, >=stealth}]
+  \node[box] (vm) {VM (disco SCSI virtual)};
+  \node[box, below=2.5mm of vm]   (scsi) {Virtualização SCSI};
+  \node[box, below=2.5mm of scsi] (fs)   {\textbf{VMFS}};
+  \node[box, below=2.5mm of fs]   (lvm)  {Gerenciador de volumes};
+  \node[box, below=2.5mm of lvm]  (psa)  {Acesso a dispositivos};
+  \node[box, below=2.5mm of psa]  (san)  {SAN compartilhada};
+  \foreach \a/\b in {vm/scsi, scsi/fs, fs/lvm, lvm/psa, psa/san} \draw[arr] (\a) -- (\b);
+\end{tikzpicture}
+
+{\tiny Adaptado de \cite[Fig.~2]{vmfs-paper}.}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- Slide 6
+\begin{frame}{VMFS --- funcionamento}
+\small
+\textbf{\emph{Lock} em disco} \cite[p.~59, 62]{vmfs-paper}
+\begin{itemize}
+  \item Um setor: dono, modo, geração, referência ao \emph{heartbeat}
+  \item Aquisição: reserva SCSI $\rightarrow$ lê $\rightarrow$ grava se livre $\rightarrow$ libera
+\end{itemize}
+
+\textbf{\emph{Heartbeat}} \cite[p.~60]{vmfs-paper}
+\begin{itemize}
+  \item Cada servidor atualiza seu setor a cada 3~s
+  \item Parado por 20~s: outros tomam os \emph{locks} após refazer seu \emph{journal}
+\end{itemize}
+
+\textbf{\emph{Journal} e \emph{locking} otimista} \cite[p.~63--64]{vmfs-paper}
+\begin{itemize}
+  \item Um \emph{journal} por servidor; transação gravada nele antes dos metadados
+  \item Otimista: prepara na memória e adquire todos os \emph{locks} com uma só reserva
+  \item ATS: \emph{lock} com 2 E/S, sem reserva \cite[p.~68--69]{vmfs-paper}
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Slide 7
+\begin{frame}{VMFS --- performance e limitações}
+\small
+\textbf{Medições} --- escrita sequencial de 4 e 64~KB, FC 8~Gbps e iSCSI 10~Gbps \cite[p.~62]{vmfs-paper}
+\begin{center}
+\begin{tabular}{lc}
+\hline
+Razão VMFS / disco físico & Faixa \\
+\hline
+Vazão & 1,000 -- 1,013 \\
+Latência & 0,985 -- 1 \\
+Custo de CPU por E/S & 1,030 -- 1,082 \\
+\hline
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Provisionamento: 1200~GB/min, contra 16~GB/min do armazenamento sozinho (2007) \cite[p.~59]{vmfs-paper}
+  \item Reserva SCSI: operações de 5\,\% a 160\,\% mais lentas que com ATS \cite[p.~69]{vmfs-paper}
+\end{itemize}
+
+\textbf{Limitações}
+\begin{itemize}
+  \item Reserva SCSI trava o disco inteiro: 10~ms (FC) a 100~ms (iSCSI) por \emph{lock} \cite[p.~62]{vmfs-paper}
+  \item Criar arquivo de 100~MB: $\geq$ 26 interrupções \cite[p.~63]{vmfs-paper}
+  \item \emph{Locking} otimista perde a vantagem sob disputa \cite[p.~64]{vmfs-paper}
+\end{itemize}
+\end{frame}
