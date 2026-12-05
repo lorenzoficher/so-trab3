@@ -1,0 +1,29 @@
+% Rascunho do slide 8 (Comparação GFS × VMFS + conclusão) — issue #14.
+% Conteúdo tirado só da Seção 4 (secao-comparacao.tex).
+
+% ---------------------------------------------------------------- Slide 8
+\begin{frame}{GFS $\times$ VMFS}
+\footnotesize
+\begin{tabular}{p{2.4cm}p{3.9cm}p{3.9cm}}
+\hline
+ & \textbf{GFS} & \textbf{VMFS} \\
+\hline
+Categoria & Distribuído & Máquina virtual, em \emph{cluster} \\
+Dados & Discos locais de muitas máquinas & Um volume compartilhado (SAN) \\
+Metadados & \emph{Master} único & No volume, com \emph{locks} em disco \\
+Unidade & \emph{Chunk} de 64~MB, 3 réplicas & Bloco de 1~MB + sub-blocos \\
+Falhas & Réplicas recriadas & \emph{Journal} + \emph{heartbeat} \\
+Limitação & \emph{Master} único; consistência relaxada & Reserva SCSI trava o disco \\
+\hline
+\end{tabular}
+
+\vspace{3mm}
+\small
+\textbf{Conclusão}
+\begin{itemize}
+  \item Mesma carga de partida: poucos arquivos grandes, foco em vazão
+  \item GFS espalha os dados e centraliza os metadados; VMFS compartilha o armazenamento e distribui o controle
+\end{itemize}
+
+{\tiny Fontes: \cite{gfs-paper}; \cite{vmfs-paper}.}
+\end{frame}
