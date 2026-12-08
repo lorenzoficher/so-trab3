@@ -1,32 +1,23 @@
 # Andamento das issues
 
-Atualizado em 08/12/2026 após consulta ao GitHub e revisão do clone local.
+Atualizado em 08/12/2026 após revisão dos arquivos locais e das issues do GitHub.
 
-## Issues abertas
+## Entregáveis preparados
 
-| Issue | Situação verificada | Próximo passo |
-|---|---|---|
-| #2 Overleaf | O projeto online recebeu `main.tex`, `slides.tex`, `relatorio.tex`, `referencias.bib`, os estilos SBC e sete gráficos em `figures/`. O artigo online compilou com quatro páginas. A permissão de edição de Lorenzo ainda não foi conferida. | Compilar slides e relatório online, confirmar acesso de Lorenzo e reenviar `slides.tex` após o ajuste do rodapé. |
-| #3 WSL2 + usbipd + fumaça | Ubuntu WSL2, usbipd-win 5.3.0, IOZone 3.508 e btrfs-progs instalados. O CENTON DS Sport de 8 GB foi autorizado e identificado no Ubuntu como dispositivo USB de 7,5 GiB. O teste rápido ext4 terminou em `results/smoke-ext4/run-1.txt`; o parser reconheceu seis testes. O teste rápido Btrfs também terminou. A atualização `wsl --update` recebeu 403, mas o kernel 6.18.33.2 funcionou com o repasse USB. | Registrar adaptação de 16 GB para 8 GB na descrição online quando houver acesso de escrita. |
-| #4 ext4 | A série final de três execuções da matriz curta está em `results/ext4/`, com metadados e seis testes por arquivo. A série anterior, com variação acima de 15% em duas células, está preservada em `results/smoke-ext4-variavel-20261208/` e não entrou nos gráficos. | Publicar os dados e registrar a mudança de matriz na issue online. |
-| #5 Btrfs | A série final de três execuções da mesma matriz está em `results/btrfs/`, com metadados e seis testes por arquivo. Nenhuma célula do arquivo de 128 MiB ultrapassou 15% de variação. | Publicar os dados e registrar a mudança de matriz na issue online. |
-| #6 gráficos | `figures/resumo.csv` e sete PNGs foram gerados das séries finais; o CSV tem 48 linhas de resultados. Os sete PNGs estão visíveis no projeto online do Overleaf. | Publicar resultados e figuras no GitHub e conferir o protocolo com a dupla. |
-| #16 relatório Parte 2 | `overleaf/relatorio.tex` usa os resultados medidos, explicita o protocolo e as limitações. Os nomes dos autores foram preenchidos. O PDF local compilou com duas páginas e foi inspecionado. O arquivo `.tex` foi enviado ao Overleaf. | Compilar e conferir PDF online, publicar no GitHub e revisar o conteúdo. |
-| #17 revisão cruzada | A conferência técnica de PDFs, dados e chaves de citação está em `docs/revisao-tecnica-2026-12-08.md`. A revisão pessoal atribuída a Lorenzo ainda não foi comprovada. | Revisar conteúdo e referências com a dupla antes de fechar. |
-| #18 revisão final e entrega | Pendente; exige revisão, PDFs e entrega ao professor. | Conferir contagem/formato, exportar PDFs e registrar entrega. |
+- O projeto no Overleaf contém artigo, slides, relatório, bibliografia e sete gráficos. O artigo compilou online com 4 páginas, os slides com 8 e o relatório com 2.
+- `overleaf/main.pdf`, `overleaf/slides.pdf` e `overleaf/relatorio.pdf` são cópias locais compiladas. O PDF de 8 páginas baixado do Overleaf foi conferido em 08/12/2026.
+- As três execuções válidas por sistema estão em `results/ext4/` e `results/btrfs/`. Os gráficos e `figures/resumo.csv` foram gerados dessas saídas. As tentativas interrompidas e a série ext4 descartada ficam em `results/smoke-*/` e não entram nos resultados.
+- O relatório apresenta o computador, Windows, Ubuntu e kernel WSL2, pendrive, parâmetros, dados, análise e limitações. Os gráficos individuais permanecem em `figures/`, enquanto o relatório de 2 páginas inclui o resumo e a tabela.
+- O pendrive foi desconectado do WSL2 com `usbipd detach --busid 2-5` após as medições.
 
-## Issues fechadas
+## Decisões e pendências
 
-GitHub mostra #1 e #7 a #15 fechadas (10 issues). O fechamento não comprova, por si só, que os arquivos locais e Overleaf estejam sincronizados. O histórico do repositório registra que a dupla escolheu um relatório separado de aproximadamente duas páginas no template SBC sem consultar o professor.
+- A usuária informou que enviou um PDF a Lorenzo e dispensou a confirmação de acesso dele ao Overleaf para a issue #2. O convite de edição foi enviado, mas sua aceitação não foi comprovada.
+- A usuária autorizou concluir a issue #16 sem aprovação de Lorenzo. A revisão técnica e a comparação dos números com o CSV estão registradas em `docs/revisao-tecnica-2026-12-08.md`.
+- A usuária dispensou a revisão pessoal de Lorenzo prevista na issue #17. Isso deve constar explicitamente no fechamento, sem afirmar que ele revisou.
+- A issue #18 ainda exige conferir a revisão final e comprovar a entrega ao professor. O envio do PDF a Lorenzo não comprova essa entrega. O PDF de 8 páginas baixado do Overleaf é dos slides; os PDFs do artigo e do relatório existem localmente e compilaram online, mas seu download do Overleaf ainda não foi confirmado.
+- A mudança para o pendrive de 8 GB e para a matriz curta está documentada em `docs/adr/0003-matriz-curta-usbipd.md` e nos comentários das issues de benchmark.
 
-## Arquivos locais e histórico
+## Estado do GitHub antes desta atualização
 
-- `overleaf/` é a cópia local para abrir no VS Code. Os seis arquivos principais e os sete PNGs foram enviados ao projeto online em 08/12/2026. O ajuste posterior do rodapé em `slides.tex` ainda precisa ser reenviado.
-- `docs/fontes.md` mantém as entradas verificadas. NTFS/exFAT foram verificadas pela usuária, mas não são pertinentes ao protocolo atual ext4/Btrfs.
-- `docs/fontes.md` também lista documentação oficial Microsoft para WSL e o projeto usbipd-win, usados para embasar o procedimento de repasse USB.
-- O IOZone Windows instalado anteriormente falhou ao iniciar. O protocolo atual usa IOZone Linux dentro do WSL2; essa falha não foi usada como medição.
-- As medições finais foram executadas em 08/12/2026. `results/ext4/` e `results/btrfs/` contêm as saídas brutas; tentativas interrompidas e descartadas ficam em `results/smoke-*/` e não entram nos gráficos.
-- Os arquivos do clone que descreviam Windows/NTFS/exFAT foram substituídos pelo procedimento atual WSL2/ext4/Btrfs.
-- A descrição online da issue #3 ainda diz 16 GB. A integração GitHub recusou nova edição com HTTP 403 em 08/12/2026. Substituir manualmente a frase `Nada. Precisa do pendrive (≥ 16 GB, USB 3 de preferência).` por `A dupla aceitou usar o pendrive CENTON DS Sport de 8 GB em 08/12/2026. A matriz foi reduzida após desconexões USB/IP, conforme docs/adr/0003-matriz-curta-usbipd.md.`
-- As descrições online de #4, #5 e #6 também precisam refletir a matriz curta: arquivos de 64 e 128 MiB, registros de 1 e 2 MiB, três execuções por sistema. A justificativa e as limitações estão na ADR 0003.
-- Os commits locais `a6427a8` e `5836e6b` ainda não foram publicados. A tentativa de `git push` em 08/12/2026 falhou porque o gerenciador de credenciais do Git não iniciou neste ambiente. A integração GitHub também não tem permissão de escrita para editar a issue #3, conforme resposta HTTP 403.
+As issues #2, #16, #17 e #18 estavam abertas. As issues #1 e #3 a #15 estavam fechadas. O repositório remoto continha os resultados, figuras e arquivos LaTeX até o commit `8646f4f`.

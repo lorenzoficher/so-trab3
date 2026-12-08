@@ -19,6 +19,7 @@
 ## Conferência online e entrega
 
 - O Overleaf recebeu os seis arquivos principais e os sete PNGs. O artigo compilou online com quatro páginas.
-- O ajuste posterior no rodapé de `slides.tex` ainda precisa ser reenviado. A compilação online dos slides e do relatório ainda precisa ser confirmada.
-- A revisão técnica acima não substitui a revisão pessoal de Lorenzo nem comprova entrega ao professor.
-- O `git push` falhou neste ambiente porque o gerenciador de credenciais não conseguiu iniciar. A integração GitHub recusou a atualização da issue #3 com HTTP 403. Os commits locais ainda não aparecem no repositório remoto.
+- O ajuste do rodapé foi enviado ao Overleaf. Os slides compilaram online com oito páginas e o relatório com duas. O PDF dos slides baixado do Overleaf foi conferido.
+- O relatório foi atualizado com o modelo do computador, processador e versão do Windows. A cópia local recompilou com duas páginas e foi inspecionada visualmente.
+- A revisão técnica acima não comprova revisão pessoal de Lorenzo nem entrega ao professor. A usuária dispensou a revisão de Lorenzo para encerrar as issues correspondentes.
+- Os resultados, figuras e arquivos LaTeX até `8646f4f` aparecem no GitHub. A alteração posterior do ambiente no relatório ainda precisa ser publicada.
