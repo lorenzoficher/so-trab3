@@ -1,9 +1,0 @@
-% Rascunho da Seção 1 (Introdução) — issue #13. Colar no Overleaf quando a #2 estiver pronta.
-% Termos de CONTEXT.md: "SA não usual", "SA convencional", "SA distribuído/paralelo", "SA de máquina virtual".
-% Fontes: gfs-paper e vmfs-paper (verificadas).
-
-\section{Introdução}
-
-Um sistema de arquivos (SA) organiza dados em arquivos e diretórios sobre um armazenamento. Os SAs convencionais, como ext4 e NTFS, são locais e de uso geral. Este trabalho trata de SAs não usuais, isto é, que fogem desse modelo. Entre as categorias de SA não usual, foram escolhidas duas: SA distribuído/paralelo, em que dados e metadados ficam espalhados por vários nós e são acessados como um único espaço de nomes, e SA de máquina virtual, projetado para guardar os discos e arquivos de máquinas virtuais.
-
-De cada categoria foi estudado um representante. O Google File System (GFS) é um SA distribuído criado pelo Google para aplicações que processam grandes volumes de dados sobre hardware comum \cite[p.~29]{gfs-paper}. O Virtual Machine File System (VMFS) é o SA em \emph{cluster} da VMware para hospedar máquinas virtuais em armazenamento compartilhado \cite[p.~57]{vmfs-paper}. As Seções~2 e~3 descrevem, para cada um, as características, a estrutura, o funcionamento e o desempenho; a Seção~4 compara os dois.

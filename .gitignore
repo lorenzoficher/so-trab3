@@ -11,3 +11,8 @@ results/smoke-*/
 # PDFs das fontes ficam só na máquina: a licença da ACM proíbe postar em servidor
 docs/refs/
 tools/iozone/
+
+# Material de trabalho da dupla: fica só na máquina
+CLAUDE.md
+CONTEXT.md
+docs/rascunhos/
