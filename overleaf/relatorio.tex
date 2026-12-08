@@ -1,0 +1,71 @@
+% Relatório da Parte 2. Valores da tabela: figures/resumo.csv.
+\documentclass[10pt]{article}
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{booktabs}
+\sloppy
+
+\title{Comparação de entrada e saída entre ext4 e Btrfs}
+\author{[Nome completo da autora]\inst{1}, [nome completo do coautor]\inst{1}}
+\address{Universidade Federal do Pampa (UNIPAMPA)\\
+  \email{[inserir e-mails institucionais]}}
+
+\begin{document}
+\maketitle
+
+\begin{resumo}
+Este relatório compara ext4 e Btrfs no mesmo pendrive com o IOZone, executado no Ubuntu por meio do WSL2. Foram feitas três medições por sistema de arquivos para escrita, reescrita, leitura, releitura, leitura aleatória e escrita aleatória. Os resultados são apresentados como média e desvio padrão. A análise considera as limitações do dispositivo USB e da conexão com o WSL2.
+\end{resumo}
+
+\section{Metodologia}
+
+O experimento usou o pendrive CENTON DS Sport de 8,02 GB (7,47 GiB), conectado à mesma porta USB e repassado ao Ubuntu 26.04 no WSL2 pelo usbipd-win. O kernel registrado foi \texttt{6.18.33.2-microsoft-standard-WSL2} e o IOZone foi a versão 3.508. O dispositivo foi formatado primeiro em ext4 e depois em Btrfs; a série ext4 foi repetida após apresentar variação acima do limite adotado. Os metadados de \texttt{results/ext4/} e \texttt{results/btrfs/} registram o mesmo dispositivo, kernel e parâmetros.
+
+Em cada sistema, o IOZone executou três repetições dos grupos \texttt{-i 0}, \texttt{-i 1} e \texttt{-i 2}, que incluem os seis testes apresentados \cite{iozone-doc}. Foram usadas as opções \texttt{-I}, para E/S direta, \texttt{-e}, para incluir sincronização no tempo, e \texttt{-R}, para gerar a saída tabular \cite{iozone-doc}. A matriz final usou arquivos de 64 e 128 MiB e registros de 1 e 2 MiB. A faixa foi reduzida após duas perdas da conexão USB/IP durante a matriz inicial, conforme a ADR 0003 do repositório. A análise abaixo usa o arquivo de 128 MiB e o registro de 1 MiB, ponto exibido no gráfico de resumo. Todas as células desse tamanho ficaram com desvio padrão abaixo de 15\% da média na série final.
+
+\section{Resultados}
+
+A Tabela~\ref{tab:resultados} reproduz os valores de \texttt{figures/resumo.csv}. Cada célula corresponde à média e ao desvio padrão amostral de três execuções, em MB/s. A Figura~\ref{fig:resumo} foi gerada diretamente das mesmas saídas brutas. Os gráficos individuais dos seis testes também estão em \texttt{figures/} no repositório.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Vazão no arquivo de 128 MiB, com registro de 1 MiB, em MB/s.}
+\label{tab:resultados}
+\begin{tabular}{lcc}
+\toprule
+Teste & ext4 & Btrfs \\
+\midrule
+Escrita & $7{,}81 \pm 0{,}14$ & $7{,}70 \pm 0{,}14$ \\
+Reescrita & $7{,}44 \pm 0{,}16$ & $7{,}31 \pm 0{,}16$ \\
+Leitura & $11{,}06 \pm 0{,}10$ & $11{,}41 \pm 0{,}26$ \\
+Releitura & $11{,}13 \pm 0{,}26$ & $11{,}18 \pm 0{,}30$ \\
+Leitura aleatória & $11{,}57 \pm 0{,}25$ & $10{,}87 \pm 0{,}29$ \\
+Escrita aleatória & $4{,}63 \pm 0{,}15$ & $7{,}27 \pm 0{,}26$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/resumo.png}
+\caption{Médias e desvios padrão das três execuções válidas.}
+\label{fig:resumo}
+\end{figure}
+
+\section{Análise}
+
+No ponto resumido, as médias de escrita e reescrita ficaram próximas. O Btrfs apresentou média maior em escrita aleatória ($7{,}27$ MB/s contra $4{,}63$ MB/s), enquanto o ext4 apresentou média maior em leitura aleatória ($11{,}57$ MB/s contra $10{,}87$ MB/s). Essas diferenças descrevem somente as condições medidas; o experimento não isolou os mecanismos responsáveis por elas.
+
+O ext4 usa journal para metadados no modo padrão documentado \cite{ext4-doc}. O Btrfs usa cópia na escrita e verificações de integridade descritas em sua documentação \cite{btrfs-doc}. Essas características ajudam a contextualizar os sistemas, mas não autorizam atribuir as diferenças observadas a um mecanismo específico sem testes adicionais.
+
+\section{Limitações}
+
+Foi usado um único pendrive de 8 GB, em uma porta USB, com repasse pelo usbipd-win ao WSL2. Duas tentativas com a matriz maior falharam por desconexão USB/IP, e a matriz final ficou limitada a arquivos de até 128 MiB. A série ext4 inicial foi descartada da análise por variação acima do limite de 15\% e refeita por inteiro. Embora \texttt{-I} solicite E/S direta, os resultados não representam arquivos maiores, outros dispositivos nem o desempenho de um Linux instalado diretamente na máquina. As saídas brutas e os metadados permanecem no repositório para conferência.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+\end{document}

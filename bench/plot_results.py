@@ -140,7 +140,7 @@ def plot_summary(
 
 def write_summary_csv(stats_by_fs: dict[str, Stats], out_dir: Path) -> Path:
     out_path = out_dir / "resumo.csv"
-    with out_path.open("w", newline="") as csv_file:
+    with out_path.open("w", newline="", encoding="utf-8") as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow(
             ["sa", "teste", "arquivo_kb", "registro_kb", "media_mb_s", "desvio_mb_s", "execucoes"]

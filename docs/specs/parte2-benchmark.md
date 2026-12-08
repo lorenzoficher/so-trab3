@@ -1,52 +1,54 @@
-# Spec — Parte 2: Benchmark de E/S (ext4 × Btrfs)
+# Spec: Parte 2, benchmark de E/S
 
 ## Objetivo
 
-Avaliar, com o IOZone, a performance de E/S de dois **SA convencionais** — ext4 e Btrfs — sob os mesmos testes e no mesmo dispositivo, e explicar as diferenças.
+Comparar o desempenho de ext4 e Btrfs com IOZone no mesmo pendrive, dentro do WSL2, seguindo o procedimento `bench/README.md` e a decisão `docs/adr/0002-benchmark-no-wsl2-usbipd.md`.
 
 ## Requisitos
 
-Origem: **[E]** enunciado, **[D]** decisão da dupla, **[ADR]** `docs/adr/`.
+O enunciado pede IOZone, pelo menos três testes e dois sistemas de arquivos. As opções abaixo foram definidas pela dupla e não devem ser apresentadas como exigências do enunciado.
 
-| ID | Requisito | Origem |
+| ID | Requisito do protocolo | Origem |
 |---|---|---|
-| R1 | Usar a ferramenta **IOZone** | [E] |
-| R2 | Especificar **ao menos três** parâmetros/testes: escrita/reescrita (`-i 0`), leitura/releitura (`-i 1`), leitura/escrita aleatória (`-i 2`) | [E] + [D] |
-| R3 | Avaliar **dois** SAs: ext4 e Btrfs | [E] + [D] |
-| R4 | Os dois SAs rodam no **mesmo pendrive**, na **mesma porta USB**, na mesma máquina (WSL2 + usbipd-win, ADR 0002) | [ADR 0001] + [ADR 0002] |
-| R5 | O_DIRECT (`-I`), fsync no tempo (`-e`), arquivos 64 MB–1 GB, registros 64 KB–16 MB | [ADR 0001] |
-| R6 | 3 execuções por SA; resultados apresentados como média ± desvio padrão | [D] |
-| R7 | Dados brutos (`results/`) e metadados de cada execução versionados no repositório | [D] |
-| R8 | Números citados no relatório vêm de `figures/resumo.csv` | [D] |
+| R1 | Usar IOZone | Enunciado |
+| R2 | Usar os testes `-i 0`, `-i 1` e `-i 2` | Decisão da dupla |
+| R3 | Comparar ext4 e Btrfs | Decisão da dupla |
+| R4 | Usar o mesmo pendrive, porta USB e máquina | Decisão da dupla |
+| R5 | Usar WSL2 com repasse USB por usbipd-win | Decisão de execução compatível com o ambiente Windows |
+| R6 | Usar `-I -e -R`; nesta coleta, arquivos de 64 e 128 MiB e registros de 1 e 2 MiB | ADR 0001 e adaptação justificada na ADR 0003 |
+| R7 | Fazer três execuções por sistema e apresentar média e desvio padrão | Decisão da dupla |
+| R8 | Preservar saídas brutas e metadados; gráficos e CSV são gerados pelo código do projeto | Decisão da dupla |
 
 ## Procedimento
 
-Ver `bench/README.md`. Resumo da ordem: dependências → teste de fumaça (`QUICK=1`) → ext4 (3×) → Btrfs (3×) → `plot_results.py`.
+Seguir `bench/README.md`: configurar WSL2, instalar dependências, clonar dentro do sistema de arquivos Linux, repassar o pendrive com usbipd, confirmar o dispositivo em `lsblk`, validar uma execução rápida ext4 e o parser, executar três medições ext4, depois formatar o mesmo dispositivo em Btrfs e repetir as três medições. Gerar os gráficos com `uv run python bench/plot_results.py`.
+
+**Atenção:** `bench/prepare_device.sh` formata a partição indicada e apaga os dados. Confirmar o dispositivo e obter autorização da usuária imediatamente antes de cada formatação. Não executar contra disco interno.
 
 ## Resultado válido
 
-Uma execução só entra na análise se:
+- Os metadados de ext4 e Btrfs identificam o mesmo pendrive, kernel e parâmetros.
+- Há três arquivos de saída bruta por sistema, sem edição manual.
+- O parser reconhece os seis testes na saída rápida e nas saídas completas.
+- No arquivo de 128 MiB, se o desvio padrão ultrapassar aproximadamente 15% da média, investigar a variação e repetir as três execuções do sistema afetado.
+- `figures/` e `resumo.csv` são derivados dos dados brutos pelo script do projeto.
 
-- `results/<sa>/metadata.txt` mostra o mesmo dispositivo e a mesma faixa de parâmetros para os dois SAs;
-- as 3 execuções de cada SA terminaram (3 arquivos `run-N.txt`);
-- o desvio padrão de cada teste, no arquivo de 1 GB, é pequeno em relação à média. Se passar de ~15 %, investigar (pendrive aquecendo, outro processo usando disco) e repetir aquele SA inteiro, não só a execução ruim.
+## Conteúdo do relatório
 
-## O que o relatório da Parte 2 contém
-
-1. **Metodologia** — máquina, kernel, pendrive (de `metadata.txt`), parâmetros do IOZone e por quê (ADR 0001).
-2. **Resultados** — `figures/resumo.png` + um gráfico por teste; tabela com valores de `resumo.csv`.
-3. **Análise** — explicar as diferenças pelas características dos SAs (ex.: journaling no ext4, copy-on-write no Btrfs), **com fonte** de `docs/fontes.md`.
-4. **Limitações** — barramento USB e controlador do pendrive podem ser o gargalo; um único dispositivo; sem cache (O_DIRECT) não representa uso cotidiano.
+1. **Metodologia:** computador, versão do Windows, versão/kernel do WSL, identificação do pendrive e parâmetros com justificativa.
+2. **Resultados:** gráficos e tabela baseada exclusivamente em `figures/resumo.csv`.
+3. **Análise:** diferenças entre ext4 e Btrfs explicadas somente com fontes verificadas em `docs/fontes.md`.
+4. **Limitações:** um único dispositivo e gargalos possíveis no pendrive/controlador e no barramento USB.
 
 ## Formato de entrega
 
-- O enunciado não diz como entregar a Parte 2. **Relatório separado de ~2 páginas**, no mesmo template SBC do texto da Parte 1 [D].
-- Decidido pela dupla em 2026-12-03, sem consultar o professor (#1).
+O formato escolhido pela dupla em 03/12/2026 é um relatório separado de aproximadamente duas páginas no template SBC. A issue #1 está fechada no GitHub; o repositório registra que a dupla decidiu sem consultar o professor.
 
 ## Critérios de aceite
 
-- [ ] Teste de fumaça rodou e o parser leu a saída real
-- [ ] `results/ext4/` e `results/btrfs/` com 3 execuções e `metadata.txt` cada
-- [ ] Figuras e `resumo.csv` gerados a partir desses resultados
-- [ ] Relatório com as quatro seções acima; todo número confere com `resumo.csv`
-- [ ] Toda explicação técnica com fonte `verificada`
+- [x] Teste rápido ext4 executado e seis testes reconhecidos pelo parser
+- [x] `results/ext4/` e `results/btrfs/` com três execuções e metadados cada
+- [x] Figuras e CSV gerados dos dados reais
+- [x] Variação analisada conforme o limite aproximado de 15%
+- [x] Relatório local com as quatro seções; números conferem com o CSV
+- [x] Afirmações técnicas apoiadas em fontes marcadas como verificadas

@@ -1,7 +1,13 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.tectonic-cache/
+overleaf/*.log
+overleaf/*.blg
+overleaf/*-preview-*.png
+overleaf/*-last-*.png
 results/smoke-*/
 .claude/
 # PDFs das fontes ficam só na máquina: a licença da ACM proíbe postar em servidor
 docs/refs/
+tools/iozone/

@@ -1,0 +1,122 @@
+% Beamer: oito quadros, com fatos acompanhados das fontes verificadas.
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usetheme{Madrid}
+\title{Sistemas de arquivos não usuais: GFS e VMFS}
+\author{[Nome completo da autora] \and [nome completo do coautor]}
+\institute{Universidade Federal do Pampa (UNIPAMPA)}
+\date{Trabalho 3 -- Sistemas Operacionais}
+\begin{document}
+
+% 1
+\begin{frame}
+  \titlepage
+  \vspace{-1.2em}
+  \begin{center}\small
+  SA não usual é um sistema não convencional. Aqui estudamos o GFS, da categoria distribuído/paralelo, e o VMFS, da categoria de máquina virtual.
+  \end{center}
+\end{frame}
+
+% 2
+\begin{frame}{GFS: características e estrutura}
+\begin{columns}[T]
+\column{.51\textwidth}
+\begin{itemize}
+  \item Projetado para aplicações distribuídas e grandes conjuntos de dados.
+  \item Servidor mestre: nomes, mapeamento de blocos e localização de réplicas.
+  \item Servidores de blocos: armazenam os dados; clientes: consultam metadados e transferem conteúdo.
+\end{itemize}
+\column{.47\textwidth}
+\centering
+\begin{tikzpicture}[node distance=.65cm and .7cm, box/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=1.9cm,minimum height=.55cm}, ar/.style={{Latex}-{Latex},thick}]
+\node[box] (cl) {Cliente}; \node[box,right=of cl] (ma) {Mestre};
+\node[box,below right=of cl] (s1) {Servidor A\\réplica}; \node[box,right=of s1] (s2) {Servidor B\\réplica};
+\draw[ar] (cl)--node[above,font=\tiny]{consulta}(ma);
+\draw[ar] (cl)--node[left,font=\tiny]{dados}(s1);
+\draw[ar] (cl)--node[below,font=\tiny]{dados}(s2);
+\end{tikzpicture}
+\end{columns}
+\vfill\hfill{\tiny Fonte: Ghemawat et al. (2003), seções 2.1 a 2.6.}
+\end{frame}
+
+% 3
+\begin{frame}{GFS: funcionamento}
+\begin{enumerate}
+  \item Leitura: cliente consulta o mestre para localizar o bloco e suas réplicas.
+  \item O cliente lê o conteúdo diretamente do servidor de blocos.
+  \item Escrita: o mestre concede temporariamente a uma réplica a função de primária.
+  \item A primária ordena a mutação; as secundárias aplicam a mesma ordem e confirmam.
+\end{enumerate}
+\vfill\hfill{\tiny Fonte: Ghemawat et al. (2003), seções 2.7 e 3.}
+\end{frame}
+
+% 4
+\begin{frame}{GFS: desempenho e limitações}
+\begin{itemize}
+  \item A avaliação publicada combina microtestes e cargas de uso real.
+  \item As medidas incluem vazão de leitura e escrita, além do desempenho agregado do agrupamento de servidores.
+  \item Os resultados dependem dos equipamentos e das cargas descritas no artigo.
+  \item O mestre coordena metadados; o artigo também discute seu papel central e o modelo de consistência.
+\end{itemize}
+\vfill\hfill{\tiny Fonte: Ghemawat et al. (2003), §§2.4, 2.7 e 6.}
+\end{frame}
+
+% 5
+\begin{frame}{VMFS: características e estrutura}
+\begin{columns}[T]
+\column{.51\textwidth}
+\begin{itemize}
+  \item Sistema de arquivos simétrico e escalável, preparado para uso por vários hosts.
+  \item Hospeda máquinas virtuais em armazenamento de blocos compartilhado.
+  \item Os hosts coordenam o acesso por um protocolo de bloqueio que usa os enlaces de armazenamento.
+\end{itemize}
+\column{.47\textwidth}
+\centering
+\begin{tikzpicture}[node distance=.7cm and 1cm, box/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=2cm,minimum height=.65cm}, ar/.style={{Latex}-{Latex},thick}]
+\node[box] (h1) {Host ESXi 1\\VMs + VMFS};
+\node[box,below=of h1] (h2) {Host ESXi 2\\VMs + VMFS};
+\node[box,right=of h1,yshift=-.4cm] (st) {Armazenamento\\compartilhado\\Volume VMFS};
+\draw[ar] (h1)--(st); \draw[ar] (h2)--(st);
+\end{tikzpicture}
+\end{columns}
+\vfill\hfill{\tiny Fontes: Vaghani (2010); documentação Broadcom do vSphere.}
+\end{frame}
+
+% 6
+\begin{frame}{VMFS: funcionamento}
+\begin{itemize}
+  \item Hosts participantes acessam o armazenamento em blocos compartilhado.
+  \item O serviço de bloqueio coordena operações sem comunicação entre hosts por uma rede separada.
+  \item O artigo relaciona esse serviço a funções como vMotion, Storage vMotion, escalonamento de recursos distribuídos (DRS), alta disponibilidade (HA) e tolerância a falhas (FT).
+\end{itemize}
+\vfill\hfill{\tiny Fontes: Vaghani (2010); documentação Broadcom do vSphere.}
+\end{frame}
+
+% 7
+\begin{frame}{VMFS: desempenho e limitações}
+\begin{itemize}
+  \item O formato de armazenamento e os algoritmos de E/S foram projetados para buscar vazão próxima à do dispositivo.
+  \item O artigo descreve um mecanismo adaptativo que usa informações da infraestrutura física para lidar com erros nos enlaces.
+  \item É uma meta de projeto, não garantia para qualquer carga ou configuração.
+  \item A avaliação deve ser entendida nas condições e na plataforma descritas no artigo.
+\end{itemize}
+\vfill\hfill{\tiny Fonte: Vaghani (2010), páginas 57 a 70.}
+\end{frame}
+
+% 8
+\begin{frame}{Comparação: GFS e VMFS}
+\begin{tabular}{p{2.3cm}p{4.4cm}p{4.4cm}}
+\textbf{Aspecto} & \textbf{GFS} & \textbf{VMFS} \\
+\hline
+Objetivo & Aplicações distribuídas com grandes conjuntos de dados & Hospedagem de máquinas virtuais em blocos compartilhados \\
+Organização & Mestre, clientes e servidores de blocos & Hosts agrupados, volume compartilhado e serviço de bloqueio \\
+Ênfase & Vazão agregada para cargas descritas pelos autores & E/S de VM próxima ao dispositivo subjacente \\
+\end{tabular}
+\vfill
+Conclusão: são projetos para categorias e ambientes distintos; os resultados publicados não formam uma comparação direta.
+\vfill\hfill{\tiny Fontes: Ghemawat et al. (2003); Vaghani (2010); documentação Broadcom.}
+\end{frame}
+\end{document}

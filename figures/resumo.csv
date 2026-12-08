@@ -1,0 +1,49 @@
+sa,teste,arquivo_kb,registro_kb,media_mb_s,desvio_mb_s,execucoes
+btrfs,Escrita,65536,1024,7.68,0.06,3
+btrfs,Escrita,65536,2048,7.80,0.18,3
+btrfs,Escrita,131072,1024,7.70,0.14,3
+btrfs,Escrita,131072,2048,7.80,0.27,3
+btrfs,Reescrita,65536,1024,8.04,0.23,3
+btrfs,Reescrita,65536,2048,7.67,0.45,3
+btrfs,Reescrita,131072,1024,7.31,0.16,3
+btrfs,Reescrita,131072,2048,7.51,0.43,3
+btrfs,Leitura,65536,1024,11.78,0.24,3
+btrfs,Leitura,65536,2048,11.39,0.46,3
+btrfs,Leitura,131072,1024,11.41,0.26,3
+btrfs,Leitura,131072,2048,11.72,0.51,3
+btrfs,Releitura,65536,1024,11.73,0.36,3
+btrfs,Releitura,65536,2048,11.33,0.42,3
+btrfs,Releitura,131072,1024,11.18,0.30,3
+btrfs,Releitura,131072,2048,11.63,0.56,3
+btrfs,Leitura aleatória,65536,1024,11.28,0.25,3
+btrfs,Leitura aleatória,65536,2048,9.54,0.52,3
+btrfs,Leitura aleatória,131072,1024,10.87,0.29,3
+btrfs,Leitura aleatória,131072,2048,11.97,0.19,3
+btrfs,Escrita aleatória,65536,1024,6.81,0.12,3
+btrfs,Escrita aleatória,65536,2048,6.89,0.22,3
+btrfs,Escrita aleatória,131072,1024,7.27,0.26,3
+btrfs,Escrita aleatória,131072,2048,7.12,0.10,3
+ext4,Escrita,65536,1024,7.71,0.18,3
+ext4,Escrita,65536,2048,7.64,0.16,3
+ext4,Escrita,131072,1024,7.81,0.14,3
+ext4,Escrita,131072,2048,7.85,0.57,3
+ext4,Reescrita,65536,1024,8.04,0.39,3
+ext4,Reescrita,65536,2048,7.76,0.40,3
+ext4,Reescrita,131072,1024,7.44,0.16,3
+ext4,Reescrita,131072,2048,7.88,0.74,3
+ext4,Leitura,65536,1024,11.81,0.42,3
+ext4,Leitura,65536,2048,11.11,0.07,3
+ext4,Leitura,131072,1024,11.06,0.10,3
+ext4,Leitura,131072,2048,11.43,0.29,3
+ext4,Releitura,65536,1024,12.25,0.58,3
+ext4,Releitura,65536,2048,11.04,0.09,3
+ext4,Releitura,131072,1024,11.13,0.26,3
+ext4,Releitura,131072,2048,11.40,0.32,3
+ext4,Leitura aleatória,65536,1024,11.49,0.13,3
+ext4,Leitura aleatória,65536,2048,11.58,0.26,3
+ext4,Leitura aleatória,131072,1024,11.57,0.25,3
+ext4,Leitura aleatória,131072,2048,11.05,0.36,3
+ext4,Escrita aleatória,65536,1024,4.59,0.11,3
+ext4,Escrita aleatória,65536,2048,7.53,0.13,3
+ext4,Escrita aleatória,131072,1024,4.63,0.15,3
+ext4,Escrita aleatória,131072,2048,7.96,0.02,3

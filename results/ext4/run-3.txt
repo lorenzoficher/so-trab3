@@ -1,0 +1,70 @@
+	Iozone: Performance Test of File I/O
+	        Version $Revision: 3.508 $
+		Compiled for 64 bit mode.
+		Build: linux-AMD64 
+
+	Contributors:William Norcott, Don Capps, Isom Crawford, Kirby Collins
+	             Al Slater, Scott Rhine, Mike Wisner, Ken Goss
+	             Steve Landherr, Brad Smith, Mark Kelly, Dr. Alain CYR,
+	             Randy Dunlap, Mark Montague, Dan Million, Gavin Brebner,
+	             Jean-Marc Zucconi, Jeff Blomberg, Benny Halevy, Dave Boone,
+	             Erik Habbinga, Kris Strecker, Walter Wong, Joshua Root,
+	             Fabrice Bacchella, Zhenghua Xue, Qin Li, Darren Sawyer,
+	             Vangel Bojaxhi, Ben England, Vikentsi Lapa,
+	             Alexey Skidanov, Sudhir Kumar.
+
+	Run began: Tue Dec  8 14:12:10 2026
+
+	O_DIRECT feature enabled
+	Include fsync in write timing
+	Excel chart generation enabled
+	Auto Mode
+	Using minimum file size of 65536 kilobytes.
+	Using maximum file size of 131072 kilobytes.
+	Using Minimum Record Size 1024 kB
+	Using Maximum Record Size 2048 kB
+	Command line used: iozone -I -e -R -i 0 -i 1 -i 2 -f /mnt/iozone/iozone.tmp -a -n 64m -g 128m -y 1m -q 2m
+	Output is in kBytes/sec
+	Time Resolution = 0.000001 seconds.
+	Processor cache size set to 1024 kBytes.
+	Processor cache line size set to 32 bytes.
+	File stride size set to 17 * record size.
+                                                                    random    random      bkwd     record     stride                                        
+              kB  reclen    write    rewrite      read    reread      read     write      read    rewrite       read    fwrite  frewrite     fread   freread
+           65536    1024      7786      8480     11610     11863     11649      4654                                                                
+           65536    2048      7642      8186     11419     11251     12044      7733                                                                
+          131072    1024      7833      7445     11425     11707     12107      4856                                                                
+          131072    2048      8706      8925     11917     11444     11558      8144                                                                
+
+iozone test complete.
+Excel output is below:
+
+"Writer report"
+        "1024"  "2048"
+"65536"   7786  7642 
+"131072"   7833  8706 
+
+"Re-writer report"
+        "1024"  "2048"
+"65536"   8480  8186 
+"131072"   7445  8925 
+
+"Reader report"
+        "1024"  "2048"
+"65536"   11610  11419 
+"131072"   11425  11917 
+
+"Re-Reader report"
+        "1024"  "2048"
+"65536"   11863  11251 
+"131072"   11707  11444 
+
+"Random read report"
+        "1024"  "2048"
+"65536"   11649  12044 
+"131072"   12107  11558 
+
+"Random write report"
+        "1024"  "2048"
+"65536"   4654  7733 
+"131072"   4856  8144 

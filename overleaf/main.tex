@@ -1,0 +1,108 @@
+% Texto da Parte 1: rascunho revisável, com fatos ancorados nas fontes verificadas.
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\sloppy
+
+\title{Sistemas de arquivos não usuais: GFS e VMFS}
+\author{[Nome completo da autora]\inst{1}, [nome completo do coautor]\inst{1}}
+\address{Universidade Federal do Pampa (UNIPAMPA)\\
+  \email{[inserir e-mails institucionais]}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents two unusual file systems: the Google File System (GFS), in the distributed/parallel category, and the Virtual Machine File System (VMFS), designed to host virtual machines. It discusses their organization, operation, and performance evidence reported in the consulted sources.
+\end{abstract}
+
+\begin{resumo}
+Este texto apresenta dois sistemas de arquivos não usuais: o Google File System (GFS), da categoria distribuído/paralelo, e o Virtual Machine File System (VMFS), voltado à hospedagem de máquinas virtuais. São discutidos organização, operações e evidências de desempenho documentadas nas fontes consultadas.
+\end{resumo}
+
+\section{Introdução}
+Neste trabalho, usamos o termo sistema de arquivos (SA) conforme o glossário do projeto. O recorte é o de SAs não usuais e cobre duas categorias: distribuído/paralelo, representada pelo Google File System (GFS), e de máquina virtual, representada pelo Virtual Machine File System (VMFS). O artigo do GFS trata de aplicações distribuídas com grandes conjuntos de dados; o artigo do VMFS descreve o uso do sistema para hospedar máquinas virtuais em armazenamento compartilhado \cite{gfs-paper,vmfs-paper}. A comparação destaca objetivos diferentes, sem afirmar que um sistema substitui o outro.
+
+\section{Google File System}
+\subsection{Características e estrutura}
+O GFS foi concebido para cargas de trabalho de grande escala em equipamentos convencionais. O projeto considera arquivos grandes, operações de leitura e inclusão concorrente de dados, além de falhas de componentes como parte do ambiente operacional \cite{gfs-paper}. Sua interface inclui uma operação própria para acrescentar dados, adequada ao padrão de uso descrito pelos autores.
+
+A arquitetura separa metadados e dados. Um mestre mantém o espaço de nomes, o mapeamento de arquivos para blocos e a localização das réplicas. Servidores de blocos armazenam os dados. Os clientes consultam o mestre para obter metadados e transferem o conteúdo diretamente com os servidores de blocos \cite{gfs-paper}. O artigo descreve blocos de tamanho fixo de 64 MB e réplicas em máquinas diferentes. A Figura~\ref{fig:gfs} resume esses papéis em um diagrama original.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=1.1cm and 1.3cm, box/.style={draw,rounded corners,align=center,minimum width=2.4cm,minimum height=.75cm}, arr/.style={{Latex}-{Latex},thick}]
+  \node[box] (client) {Cliente GFS};
+  \node[box,right=of client] (master) {Mestre\\metadados};
+  \node[box,below right=of client] (c1) {Servidor de blocos A\\réplicas};
+  \node[box,right=of c1] (c2) {Servidor de blocos B\\réplicas};
+  \draw[arr] (client) -- node[above,align=center]{consulta e\\localização} (master);
+  \draw[arr] (client) -- node[left,align=right]{dados para\\as réplicas} (c1);
+  \draw[arr] (client) -- node[below,align=center]{dados para\\as réplicas} (c2);
+\end{tikzpicture}
+\caption{Papéis principais na arquitetura do GFS. Diagrama original baseado em Ghemawat et al. (2003), seções 2.3 e 3.}
+\label{fig:gfs}
+\end{figure}
+
+\subsection{Funcionamento}
+Em uma leitura, o cliente identifica o bloco correspondente ao trecho solicitado e consulta o mestre para saber quais servidores guardam réplicas. Depois, lê os dados diretamente de um servidor de blocos. O conteúdo não passa pelo mestre \cite{gfs-paper}. Assim, o mestre participa da localização e da coordenação, enquanto a transferência de dados ocorre entre o cliente e um servidor.
+
+Na escrita, o mestre concede temporariamente a um servidor a função de réplica primária do bloco e informa ao cliente quais réplicas participam da operação. O cliente envia os dados aos servidores envolvidos. Em seguida, a réplica primária define a ordem das alterações e as réplicas secundárias aplicam a mesma sequência antes de confirmar a operação \cite{gfs-paper}. O artigo também descreve como escritas concorrentes e operações de acréscimo afetam a consistência dos dados.
+
+\subsection{Desempenho e limitações}
+O artigo apresenta microtestes e medições de uso real. A seção de avaliação inclui resultados de leitura e escrita, vazão agregada e comportamento do sistema em diferentes cargas \cite{gfs-paper}. Esses resultados pertencem às condições e aos equipamentos descritos pelos autores, por isso não devem ser tratados como previsão de desempenho para instalações atuais. O mestre não encaminha os dados lidos ou escritos, mas continua responsável por metadados e coordenação. O artigo discute esse papel central e o modelo de consistência como aspectos relevantes para escalabilidade e recuperação \cite{gfs-paper}.
+
+\section{Virtual Machine File System}
+\subsection{Características e estrutura}
+VMFS é descrito como um sistema de arquivos simétrico, escalável e preparado para uso em agrupamento de servidores, destinado a hospedar máquinas virtuais em armazenamento de blocos compartilhado \cite{vmfs-paper}. Seu desenho permite que os hosts participantes coordenem o acesso ao armazenamento. Enquanto o GFS foi projetado para aplicações distribuídas, o VMFS organiza arquivos de máquinas virtuais em um volume compartilhado.
+
+O artigo descreve um protocolo de bloqueio entre hosts que usa os enlaces de armazenamento. Esse protocolo não exige comunicação entre os hosts por uma rede separada para coordenar o acesso \cite{vmfs-paper}. O serviço de bloqueio do VMFS também serve de base para funções de agrupamento da plataforma VMware \cite{vmfs-paper}. A documentação da Broadcom descreve conceitos e operações dos volumes VMFS nas versões atuais do vSphere \cite{vmfs-docs}. A Figura~\ref{fig:vmfs} representa esses componentes de forma conceitual.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=1cm and 1.5cm, box/.style={draw,rounded corners,align=center,minimum width=2.7cm,minimum height=.75cm}, arr/.style={<->,thick}]
+  \node[box] (h1) {Host ESXi 1\\VMs e serviço VMFS};
+  \node[box,below=of h1] (h2) {Host ESXi 2\\VMs e serviço VMFS};
+  \node[box,right=2.1cm of h1,yshift=-.5cm] (store) {Armazenamento\\de blocos compartilhado\\Datastore VMFS};
+  \draw[arr] (h1) -- node[above,align=center]{acesso e\\coordenação} (store);
+  \draw[arr] (h2) -- node[below,align=center]{acesso e\\coordenação} (store);
+\end{tikzpicture}
+\caption{Visão conceitual de hosts acessando armazenamento compartilhado com VMFS. Diagrama original baseado em Vaghani (2010).}
+\label{fig:vmfs}
+\end{figure}
+
+\subsection{Funcionamento}
+Os hosts acessam o mesmo armazenamento em blocos e usam o mecanismo de bloqueio do VMFS para coordenar as operações. No protocolo descrito no artigo, a coordenação ocorre pelos enlaces de armazenamento e não depende de comunicação entre hosts por uma rede separada \cite{vmfs-paper}. O artigo relaciona o serviço de bloqueio a funções da plataforma, como vMotion, Storage vMotion, Distributed Resource Scheduling, High Availability e Fault Tolerance \cite{vmfs-paper}. A documentação da Broadcom complementa a descrição de volumes e operações VMFS no vSphere \cite{vmfs-docs}.
+
+\subsection{Desempenho e limitações}
+Vaghani descreve o formato de armazenamento e os algoritmos de E/S como projetados para oferecer às máquinas virtuais vazão próxima à do dispositivo. O artigo também apresenta um mecanismo adaptativo que usa informações da infraestrutura física para lidar com erros nos enlaces de armazenamento \cite{vmfs-paper}. Essas descrições apresentam objetivos e mecanismos do projeto. Não garantem que qualquer carga alcance a vazão máxima do dispositivo. A avaliação deve ser lida considerando a plataforma, o armazenamento compartilhado e as cargas descritas no artigo. A documentação atual da Broadcom orienta sobre operações dos volumes VMFS, mas não substitui a avaliação publicada \cite{vmfs-docs,vmfs-paper}.
+
+\section{Comparação e conclusão}
+GFS e VMFS tratam problemas diferentes. O GFS atende a aplicações distribuídas com dados armazenados em servidores de blocos. O VMFS coordena hosts que acessam armazenamento compartilhado para hospedar máquinas virtuais \cite{gfs-paper,vmfs-paper}. Os dois sistemas organizam o acesso aos dados, mas têm objetivos e ambientes de avaliação distintos.
+
+\begin{table}[ht]
+\centering
+\caption{Síntese comparativa baseada nas fontes consultadas.}
+\label{tab:comparacao}
+\begin{tabular}{p{2.3cm}p{5.3cm}p{5.3cm}}
+\toprule
+Aspecto & GFS & VMFS \\
+\midrule
+Objetivo & Armazenamento distribuído para aplicações com grandes conjuntos de dados \cite{gfs-paper}. & Hospedagem de máquinas virtuais em armazenamento de blocos compartilhado \cite{vmfs-paper}. \\
+Organização & Mestre para metadados, clientes e servidores de blocos \cite{gfs-paper}. & Hosts em agrupamento, volume compartilhado e protocolo de bloqueio pelos enlaces de armazenamento \cite{vmfs-paper}. \\
+Ênfase de E/S & Vazão agregada e operações de leitura e escrita nas cargas avaliadas \cite{gfs-paper}. & Algoritmos de E/S projetados para vazão próxima à do dispositivo \cite{vmfs-paper}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Esta comparação resume as categorias e decisões de projeto descritas nas fontes. Os resultados de desempenho dos artigos não formam uma comparação direta, pois foram obtidos em plataformas e cargas distintas.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+\end{document}

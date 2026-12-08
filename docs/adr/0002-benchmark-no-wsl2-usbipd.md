@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceita (2026-12-04). Complementa a 0001: muda **onde** o benchmark roda, não **o que** ele mede.
+Aceita em 04/12/2026. A coleta de 08/12/2026 também adotou o pendrive de 8 GB e a matriz curta descrita na ADR 0003.
 
 ## Contexto
 
@@ -12,8 +12,9 @@ A ADR 0001 supõe Linux nativo. Quem tem o pendrive e roda o benchmark (#3–#6)
 
 - O benchmark roda no **WSL2 (Ubuntu)** da máquina da @Inaurrara.
 - O pendrive é entregue ao kernel do WSL2 pelo **usbipd-win** (`usbipd attach --wsl`). Dentro do WSL ele aparece como disco USB (`/dev/sdX`, TRAN = `usb`), e os scripts de `bench/` rodam sem alteração.
-- Todo o resto da 0001 vale: mesmo pendrive, mesma porta USB, O_DIRECT (`-I`), fsync no tempo (`-e`), arquivos de 64 MB a 1 GB, registros de 64 KB a 16 MB, 3 execuções por SA.
+- Permanecem o mesmo pendrive, a mesma porta USB, O_DIRECT (`-I`), a sincronização no tempo (`-e`) e três execuções por sistema. A faixa de tamanhos foi reduzida conforme a ADR 0003 após desconexões USB/IP.
 - O ext4 e o Btrfs rodam **os dois** no WSL2, no mesmo BUSID, sem trocar de máquina entre um e outro.
+- A dupla aceitou usar o CENTON DS Sport de 8 GB em 08/12/2026, embora a issue #3 mencionasse inicialmente 16 GB.
 
 ## Alternativas consideradas
 
@@ -25,7 +26,7 @@ A ADR 0001 supõe Linux nativo. Quem tem o pendrive e roda o benchmark (#3–#6)
 
 ## Consequências
 
-- O caminho até o pendrive ganha uma camada: USB/IP entre o Windows e a VM do WSL2. A vazão absoluta pode ficar abaixo da de um Linux nativo. Como os dois SAs passam pela mesma camada, a **comparação** continua válida — e isso vai em "Limitações" no relatório (com fonte, ou `[FONTE?]`).
-- O `metadata.txt` vai registrar o kernel do WSL2 (algo como `*-microsoft-standard-WSL2`) e o hardware da @Inaurrara. A seção de Metodologia descreve esse ambiente, não o da 0001.
+- O caminho até o pendrive inclui USB/IP entre o Windows e o WSL2. Como ambos os sistemas passaram pelo mesmo caminho, os resultados permitem comparar estas duas configurações medidas, sem representar o desempenho de Linux nativo.
+- Os metadados registram o kernel do WSL2, o dispositivo e os parâmetros efetivos. A Metodologia descreve esse ambiente.
 - Se o Windows suspender ou o WSL reiniciar no meio de uma execução, o pendrive desconecta e a execução se perde: suspensão desligada durante o benchmark.
-- Se o kernel do WSL2 não reconhecer o pendrive como disco ou não montar Btrfs (checagens no início de #3), esta decisão cai e volta-se às alternativas acima.
+- O kernel reconheceu o pendrive e montou Btrfs; as três execuções válidas de cada sistema estão em `results/`.

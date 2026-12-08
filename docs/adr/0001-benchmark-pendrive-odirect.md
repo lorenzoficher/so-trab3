@@ -1,28 +1,29 @@
-# 0001 — Benchmark em pendrive único, com O_DIRECT e arquivos até 1 GB
+# 0001: Benchmark em pendrive único, com O_DIRECT e arquivos até 1 GiB
 
 ## Status
 
-Aceita (2026-12-01).
+Aceita em 01/12/2026 para comparação Linux de ext4 e Btrfs. A ADR 0002 registra o uso do WSL2 e usbipd-win nesta máquina Windows.
 
 ## Contexto
 
-A Parte 2 compara ext4 × Btrfs com o IOZone. A máquina tem um único NVMe, com o sistema em ext4, e 15 GiB de RAM. Sem cuidado, as leituras medem o cache de página (RAM), não o disco, e os dois SAs acabam em dispositivos ou condições diferentes.
+A Parte 2 compara dois sistemas de arquivos convencionais com IOZone. Para manter a comparação controlada, foi escolhido usar o mesmo dispositivo físico nos dois sistemas. A opção `-I` solicita O_DIRECT no IOZone e `-e` inclui sincronização nos tempos, conforme a documentação em `docs/fontes.md`.
 
 ## Decisão
 
-- Os dois SAs são testados **no mesmo pendrive USB, na mesma porta**: formata em ext4, mede; reformata em Btrfs, mede.
-- IOZone com **`-I` (O_DIRECT)** e **`-e` (fsync incluído no tempo)**.
-- Modo automático com arquivos de **64 MB a 1 GB** e registros de **64 KB a 16 MB**, **3 execuções** por SA.
+- Testar ext4 e Btrfs no mesmo pendrive USB e na mesma porta.
+- Usar IOZone com `-I -e -R -i 0 -i 1 -i 2`.
+- Usar arquivos de 64 MiB a 1 GiB e registros de 64 KiB a 16 MiB, com três execuções por sistema.
+- Guardar saídas brutas e metadados para reproduzir a análise.
+- No computador Windows da equipe, usar WSL2 com usbipd-win para repassar o dispositivo USB ao kernel Linux. Procedimento operacional na ADR 0002.
 
 ## Alternativas consideradas
 
-- **Imagem loop no NVMe**: sem hardware extra, mas o SA testado fica empilhado sobre o ext4 do sistema — mede a soma dos dois.
-- **Nova partição no NVMe**: mais fiel, mas exige encolher a partição raiz, com risco de perda de dados.
-- **Sem O_DIRECT, arquivos ≥ 2× RAM (~32 GB)**: também neutraliza o cache, mas multiplica o tempo num pendrive (dezenas de horas).
-- **Arquivos até 4 GB**: com O_DIRECT o cache já não interfere; 4 GB só alongaria o teste.
+- Imagem loop no disco interno: o sistema de arquivos testado ficaria sobre outro sistema de arquivos, introduzindo uma camada adicional.
+- Particionar o disco interno: alteraria o armazenamento do sistema e aumentaria o risco operacional.
+- Arquivos muito maiores sem O_DIRECT: aumentariam a duração das medições.
 
 ## Consequências
 
-- Os números refletem o pendrive e o barramento USB, não um SSD/HD — vale para **comparar** os SAs, não como vazão absoluta. Isso vai em "Limitações" no relatório.
-- O_DIRECT não representa o uso cotidiano (que passa pelo cache).
-- Mudar qualquer parâmetro depois exige refazer as 6 execuções (3–6 h).
+- Os resultados descrevem o pendrive e o barramento usados; não são números universais de desempenho dos sistemas de arquivos.
+- O protocolo depende de repasse USB para WSL2 e de confirmar cuidadosamente a identidade do dispositivo.
+- A preparação da partição apaga os dados. Confirmar a unidade imediatamente antes da formatação.

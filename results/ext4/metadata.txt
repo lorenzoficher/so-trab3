@@ -1,0 +1,6 @@
+data: 2026-12-08T14:03:08-03:00
+kernel: 6.18.33.2-microsoft-standard-WSL2
+iozone: Version $Revision: 3.508 $
+montagem: /dev/sde1 ext4 rw,relatime
+dispositivo: DS Sport  7.5G usb
+parametros: iozone -I -e -R -i 0 -i 1 -i 2 -f /mnt/iozone/iozone.tmp -a -n 64m -g 128m -y 1m -q 2m
