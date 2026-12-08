@@ -15,6 +15,8 @@ O enunciado está em [`enunciado.txt`](enunciado.txt).
 
 As referências estão em [`overleaf/referencias.bib`](overleaf/referencias.bib) e em [`docs/fontes.md`](docs/fontes.md).
 
+A autora confirmou a entrega dos três PDFs ao professor em 08/12/2026.
+
 ## Dados da Parte 2
 
 - [`results/ext4/`](results/ext4) e [`results/btrfs/`](results/btrfs): saídas brutas das três execuções válidas do IOZone em cada sistema de arquivos e os metadados da coleta (dispositivo, kernel e parâmetros).
