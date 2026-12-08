@@ -57,7 +57,7 @@
 \begin{frame}{GFS: desempenho e limitações}
 \begin{itemize}
   \item A avaliação publicada combina microtestes e cargas de uso real.
-  \item As medidas incluem vazão de leitura e escrita, além do desempenho agregado do agrupamento de servidores.
+  \item Microteste com 16 clientes: leitura agregada de 94 MB/s (75\% do limite do enlace) e escrita de 35 MB/s (metade do limite teórico).
   \item Os resultados dependem dos equipamentos e das cargas descritas no artigo.
   \item O mestre coordena metadados; o artigo também discute seu papel central e o modelo de consistência.
 \end{itemize}
@@ -100,8 +100,8 @@
 \begin{itemize}
   \item O formato de armazenamento e os algoritmos de E/S foram projetados para buscar vazão próxima à do dispositivo.
   \item O artigo descreve um mecanismo adaptativo que usa informações da infraestrutura física para lidar com erros nos enlaces.
-  \item É uma meta de projeto, não garantia para qualquer carga ou configuração.
-  \item A avaliação deve ser entendida nas condições e na plataforma descritas no artigo.
+  \item Escrita sequencial de uma VM: vazão no VMFS entre 1,000 e 1,013 vez a do disco físico.
+  \item Os números valem para as cargas e a plataforma do artigo, não para qualquer configuração.
 \end{itemize}
 \vfill\hfill{\tiny Fonte: Vaghani (2010), páginas 57 a 70.}
 \end{frame}

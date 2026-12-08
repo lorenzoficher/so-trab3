@@ -3,6 +3,7 @@
 \usepackage{sbc-template}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
 \usepackage{graphicx}
 \usepackage{url}
 \usepackage{booktabs}
@@ -21,13 +22,13 @@ Este relatório compara ext4 e Btrfs no mesmo pendrive com o IOZone, executado n
 
 \section{Metodologia}
 
-O experimento foi executado em um Acer Nitro ANV15-51 com Intel Core i5-13420H e Windows 25H2 (compilação 26200.9974). Usou-se o pendrive CENTON DS Sport de 8,02 GB (7,47 GiB), conectado à mesma porta USB e repassado ao Ubuntu 26.04 no WSL2 pelo usbipd-win. O kernel registrado foi \texttt{6.18.33.2-microsoft-standard-WSL2} e o IOZone foi a versão 3.508. O dispositivo foi formatado primeiro em ext4 e depois em Btrfs; a série ext4 foi repetida após apresentar variação acima do limite adotado. Os metadados de \texttt{results/ext4/} e \texttt{results/btrfs/} registram o mesmo dispositivo, kernel e parâmetros.
+O experimento foi executado em um Acer Nitro ANV15-51 com Intel Core i5-13420H e Windows 25H2 (compilação 26200.9974). Usou-se o pendrive CENTON DS Sport de 8,02 GB (7,47 GiB), conectado à mesma porta USB e repassado ao Ubuntu 26.04 no WSL2 pelo usbipd-win. O kernel registrado foi \texttt{6.18.33.2-microsoft-standard-WSL2} e o IOZone foi a versão 3.508. O dispositivo foi formatado primeiro em ext4 e depois em Btrfs. A primeira série ext4 passou do limite de 15\% de variação e foi descartada; depois da série Btrfs, o pendrive foi formatado de novo em ext4 e a série foi refeita por inteiro. Os metadados de \texttt{results/ext4/} e \texttt{results/btrfs/} registram o mesmo dispositivo, kernel e parâmetros.
 
 Em cada sistema, o IOZone executou três repetições dos grupos \texttt{-i 0}, \texttt{-i 1} e \texttt{-i 2}, que incluem os seis testes apresentados \cite{iozone-doc}. Foram usadas as opções \texttt{-I}, para E/S direta, \texttt{-e}, para incluir sincronização no tempo, e \texttt{-R}, para gerar a saída tabular \cite{iozone-doc}. A matriz final usou arquivos de 64 e 128 MiB e registros de 1 e 2 MiB. A faixa foi reduzida após duas perdas da conexão USB/IP durante a matriz inicial, conforme a ADR 0003 do repositório. A análise abaixo usa o arquivo de 128 MiB e o registro de 1 MiB, ponto exibido no gráfico de resumo. Todas as células desse tamanho ficaram com desvio padrão abaixo de 15\% da média na série final.
 
 \section{Resultados}
 
-A Tabela~\ref{tab:resultados} reproduz os valores de \texttt{figures/resumo.csv}. Cada célula corresponde à média e ao desvio padrão amostral de três execuções, em MB/s. A Figura~\ref{fig:resumo} foi gerada diretamente das mesmas saídas brutas. Os gráficos individuais dos seis testes também estão em \texttt{figures/} no repositório.
+A Tabela~\ref{tab:resultados} reproduz os valores de \texttt{figures/resumo.csv}. Cada célula corresponde à média e ao desvio padrão amostral de três execuções, em MB/s. Os valores em kB/s do IOZone foram divididos por 1024, logo 1 MB/s equivale aqui a 1 MiB/s. A Figura~\ref{fig:resumo} foi gerada diretamente das mesmas saídas brutas. Os gráficos individuais dos seis testes também estão em \texttt{figures/} no repositório.
 
 \begin{table}[ht]
 \centering
@@ -63,7 +64,7 @@ O ext4 usa journal para metadados no modo padrão documentado \cite{ext4-doc}. O
 
 \section{Limitações}
 
-Foi usado um único pendrive de 8 GB, em uma porta USB, com repasse pelo usbipd-win ao WSL2. Duas tentativas com a matriz maior falharam por desconexão USB/IP, e a matriz final ficou limitada a arquivos de até 128 MiB. A série ext4 inicial foi descartada da análise por variação acima do limite de 15\% e refeita por inteiro. Embora \texttt{-I} solicite E/S direta, os resultados não representam arquivos maiores, outros dispositivos nem o desempenho de um Linux instalado diretamente na máquina. As saídas brutas e os metadados permanecem no repositório para conferência.
+Foi usado um único pendrive de 8 GB, em uma porta USB, com repasse pelo usbipd-win ao WSL2. Duas tentativas com a matriz maior falharam por desconexão USB/IP, e a matriz final ficou limitada a arquivos de até 128 MiB. Embora \texttt{-I} solicite E/S direta, os resultados não representam arquivos maiores, outros dispositivos nem o desempenho de um Linux instalado diretamente na máquina. As saídas brutas e os metadados permanecem no repositório para conferência.
 
 \bibliographystyle{sbc}
 \bibliography{referencias}
