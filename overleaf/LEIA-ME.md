@@ -15,6 +15,7 @@ Os três arquivos `.tex` são documentos independentes. No Overleaf, selecione o
 
 ## Situação do conteúdo
 
-Os documentos têm um rascunho escrito em português e citações às fontes verificadas. Os nomes completos e os e-mails dos autores ainda precisam ser preenchidos. O relatório usa somente os números de `figures/resumo.csv`, gerado das três execuções válidas de cada sistema. A matriz final usa arquivos de 64 e 128 MiB e registros de 1 e 2 MiB, conforme `docs/adr/0003-matriz-curta-usbipd.md`. A versão local do relatório foi compilada e teve as duas páginas inspecionadas em 08/12/2026. A versão online do Overleaf ainda precisa ser sincronizada com esta pasta. Antes da entrega, também são necessárias a revisão cruzada e a conferência das referências.
+Os documentos têm um rascunho escrito em português e citações às fontes verificadas. Os nomes dos autores seguem os exibidos no projeto online do Overleaf. Os e-mails não foram informados. O relatório usa somente os números de `figures/resumo.csv`, gerado das três execuções válidas de cada sistema. A matriz final usa arquivos de 64 e 128 MiB e registros de 1 e 2 MiB, conforme `docs/adr/0003-matriz-curta-usbipd.md`. A versão local do relatório foi compilada e teve as duas páginas inspecionadas em 08/12/2026. A versão online do Overleaf ainda precisa ser sincronizada com esta pasta. Antes da entrega, também são necessárias a revisão cruzada e a conferência das referências.
 
 Não execute `bench/prepare_device.sh` sem autorização explícita. O script formata o dispositivo selecionado.
+
